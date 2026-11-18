@@ -1,0 +1,8 @@
+# Signalement de vulnérabilités — Observatoire de la qualité des démarches en ligne
+# Service de la Direction interministérielle du numérique (DINUM).
+
+Contact: https://vdp.numerique.gouv.fr/
+Policy: https://vdp.numerique.gouv.fr/p/Policy
+Preferred-Languages: fr, en
+Canonical: https://observatoire.numerique.gouv.fr/.well-known/security.txt
+Expires: 2027-11-18T00:00:00.000Z
