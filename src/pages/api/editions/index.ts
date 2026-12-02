@@ -1,7 +1,12 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { Edition, Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { desufligyText, isValidObjectId, verifyAuth } from '@/utils/tools';
+import {
+	desufligyText,
+	isJsonRequest,
+	isValidObjectId,
+	verifyAuth
+} from '@/utils/tools';
 import { prisma } from '@/utils/prisma';
 import { invalidateServerCache } from '@/utils/server-cache';
 
@@ -115,16 +120,6 @@ const updateEditionSchema = z
 		message: 'Empty update'
 	});
 
-// Le BO envoie du JSON sans Content-Type (corps reçu en chaîne).
-const parseJsonBody = (body: unknown): unknown => {
-	if (typeof body !== 'string') return body;
-	try {
-		return JSON.parse(body);
-	} catch {
-		return undefined;
-	}
-};
-
 const sendWriteError = (
 	res: NextApiResponse,
 	method: string | undefined,
@@ -148,6 +143,10 @@ export default async function handler(
 	const isAuthorized = await verifyAuth(req, { protectedMethods });
 	if (!isAuthorized && protectedMethods.includes(req.method || '')) {
 		return res.status(401).json({ message: 'Unauthorized' });
+	}
+
+	if (['POST', 'PUT'].includes(req.method || '') && !isJsonRequest(req)) {
+		return res.status(415).json({ message: 'Unsupported Media Type' });
 	}
 
 	if (req.method === 'GET') {
@@ -178,7 +177,7 @@ export default async function handler(
 			return res.status(500).json({ message: 'Internal error' });
 		}
 	} else if (req.method === 'POST') {
-		const parsed = createEditionSchema.safeParse(parseJsonBody(req.body));
+		const parsed = createEditionSchema.safeParse(req.body);
 		if (!parsed.success) {
 			return res.status(400).json({ message: 'Invalid body' });
 		}
@@ -198,7 +197,7 @@ export default async function handler(
 		if (!isValidObjectId(id)) {
 			return res.status(400).json({ message: 'Invalid id' });
 		}
-		const parsed = updateEditionSchema.safeParse(parseJsonBody(req.body));
+		const parsed = updateEditionSchema.safeParse(req.body);
 		if (!parsed.success) {
 			return res.status(400).json({ message: 'Invalid body' });
 		}

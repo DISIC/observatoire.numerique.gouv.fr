@@ -4,7 +4,12 @@ import {
 	setPublicCacheHeaders
 } from '@/utils/cache-headers';
 import { Field, Prisma, Procedure } from '@prisma/client';
-import { isValidObjectId, parseProcedureSort, verifyAuth } from '@/utils/tools';
+import {
+	isJsonRequest,
+	isValidObjectId,
+	parseProcedureSort,
+	verifyAuth
+} from '@/utils/tools';
 import { orderByNullsLikeMongo } from '@/utils/prisma-order';
 import { prisma } from '@/utils/prisma';
 import { getLastEdition } from '@/utils/editions-server';
@@ -113,6 +118,10 @@ export default async function handler(
 		return res.status(401).json({ message: 'Unauthorized' });
 	}
 
+	if (['POST', 'PUT'].includes(req.method || '') && !isJsonRequest(req)) {
+		return res.status(415).json({ message: 'Unsupported Media Type' });
+	}
+
 	if (req.method === 'GET') {
 		const {
 			id,
@@ -152,7 +161,7 @@ export default async function handler(
 			return res.status(500).json({ message: 'Internal error' });
 		}
 	} else if (req.method === 'POST') {
-		const { fields, id, ...rest } = JSON.parse(req.body);
+		const { fields, id, ...rest } = req.body;
 		const createFields = fields.map((f: Field) => {
 			const { id, procedureId, ...rest } = f;
 			return rest;
