@@ -9,17 +9,49 @@ updates:
     open-pull-requests-limit: 5
     cooldown:
       default-days: 7
+    # Montées majeures du socle : à planifier, pas à recevoir en PR automatique
+    ignore:
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@trpc/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-config-next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "prettier"
+        update-types: ["version-update:semver-major"]
     groups:
+      # Payload exige la même version pour payload et tous les @payloadcms/*
       payload:
         patterns: ["payload", "@payloadcms/*"]
       next-react:
-        patterns: ["next", "react", "react-dom", "@next/*"]
+        patterns: ["next", "react", "react-dom", "@next/*", "eslint-config-next"]
       prisma:
         patterns: ["prisma", "@prisma/*"]
       trpc:
         patterns: ["@trpc/*"]
       minor-patch:
         update-types: ["minor", "patch"]
+        exclude-patterns:
+          - "payload"
+          - "@payloadcms/*"
+          - "next"
+          - "react"
+          - "react-dom"
+          - "@next/*"
+          - "eslint-config-next"
+          - "prisma"
+          - "@prisma/*"
+          - "@trpc/*"
     commit-message:
       prefix: chore(deps)
 
