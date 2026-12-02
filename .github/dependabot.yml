@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      payload:
+        patterns: ["payload", "@payloadcms/*"]
+      next-react:
+        patterns: ["next", "react", "react-dom", "@next/*"]
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
+      trpc:
+        patterns: ["@trpc/*"]
+      minor-patch:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
