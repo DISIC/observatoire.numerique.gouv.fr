@@ -39,6 +39,9 @@ export async function getOrLoad<T>(
 		existing.expiresAt > now &&
 		existing.version === currentVersion
 	) {
+		// Rafraîchit l'ordre d'insertion pour une éviction LRU (préserve les clés chaudes)
+		state.entries.delete(key);
+		state.entries.set(key, existing);
 		return existing.promise as Promise<T>;
 	}
 
@@ -51,10 +54,18 @@ export async function getOrLoad<T>(
 
 	state.entries.delete(key);
 	state.entries.set(key, entry);
-	while (state.entries.size > MAX_ENTRIES) {
-		const oldestKey = state.entries.keys().next().value;
-		if (oldestKey === undefined) break;
-		state.entries.delete(oldestKey);
+	if (state.entries.size > MAX_ENTRIES) {
+		// Purge d'abord les entrées expirées avant d'évincer les moins récemment utilisées
+		state.entries.forEach((cached, cachedKey) => {
+			if (cached.expiresAt <= now) {
+				state.entries.delete(cachedKey);
+			}
+		});
+		while (state.entries.size > MAX_ENTRIES) {
+			const oldestKey = state.entries.keys().next().value;
+			if (oldestKey === undefined) break;
+			state.entries.delete(oldestKey);
+		}
 	}
 
 	promise.catch(() => {

@@ -7,48 +7,58 @@ import {
 	isValidObjectId,
 	verifyAuth
 } from '@/utils/tools';
+import {
+	setNoStoreHeaders,
+	setPublicCacheHeaders
+} from '@/utils/cache-headers';
+import { cachedData, cacheKey } from '@/utils/data-cache';
 import { prisma } from '@/utils/prisma';
 import { invalidateServerCache } from '@/utils/server-cache';
 
 export async function getEditions() {
-	const editions = await prisma.edition.findMany({
-		orderBy: [
-			{
-				created_at: 'desc'
-			}
-		]
-	});
-	return editions;
+	return cachedData('editions:list', () =>
+		prisma.edition.findMany({
+			orderBy: [
+				{
+					created_at: 'desc'
+				}
+			]
+		})
+	);
 }
 
 export async function getEditionById(id: string) {
-	const edition = await prisma.edition.findUnique({
-		where: { id }
-	});
-	return edition;
+	return cachedData(cacheKey('edition:id', id), () =>
+		prisma.edition.findUnique({
+			where: { id }
+		})
+	);
 }
 
 export async function getEditionBySlug(slug: string) {
-	const edition = await prisma.edition.findFirst({
-		where: {
-			name: {
-				contains: desufligyText(slug),
-				mode: 'insensitive'
+	const normalized = desufligyText(slug);
+	return cachedData(cacheKey('edition:slug', normalized.toLowerCase()), () =>
+		prisma.edition.findFirst({
+			where: {
+				name: {
+					contains: normalized,
+					mode: 'insensitive'
+				}
 			}
-		}
-	});
-	return edition;
+		})
+	);
 }
 
 export async function getCurrentEdition() {
-	const edition = await prisma.edition.findFirst({
-		orderBy: [
-			{
-				created_at: 'desc'
-			}
-		]
-	});
-	return edition;
+	return cachedData('edition:current', () =>
+		prisma.edition.findFirst({
+			orderBy: [
+				{
+					created_at: 'desc'
+				}
+			]
+		})
+	);
 }
 
 export async function createEdition(data: Omit<Edition, 'id'>) {
@@ -72,22 +82,24 @@ export async function updateEdition(
 	return edition;
 }
 
-// Supprime dans l'ordre Field > Procedure > Edition pour ne pas laisser d'orphelins
+// Supprime dans l'ordre Field > Procedure > Edition dans une transaction
 export async function deleteEdition(id: string) {
-	const procedures = await prisma.procedure.findMany({
-		where: { editionId: id },
-		select: { id: true }
-	});
-	const procedureIds = procedures.map(procedure => procedure.id);
+	const edition = await prisma.$transaction(async tx => {
+		const procedures = await tx.procedure.findMany({
+			where: { editionId: id },
+			select: { id: true }
+		});
+		const procedureIds = procedures.map(procedure => procedure.id);
 
-	await prisma.field.deleteMany({
-		where: { procedureId: { in: procedureIds } }
-	});
-	await prisma.procedure.deleteMany({
-		where: { id: { in: procedureIds } }
-	});
-	const edition = await prisma.edition.delete({
-		where: { id }
+		await tx.field.deleteMany({
+			where: { procedureId: { in: procedureIds } }
+		});
+		await tx.procedure.deleteMany({
+			where: { id: { in: procedureIds } }
+		});
+		return tx.edition.delete({
+			where: { id }
+		});
 	});
 	invalidateServerCache();
 	return edition;
@@ -139,6 +151,7 @@ export default async function handler(
 	req: NextApiRequest,
 	res: NextApiResponse
 ) {
+	setNoStoreHeaders(res);
 	const protectedMethods = ['POST', 'PUT', 'DELETE'];
 	const isAuthorized = await verifyAuth(req, { protectedMethods });
 	if (!isAuthorized && protectedMethods.includes(req.method || '')) {
@@ -158,6 +171,7 @@ export default async function handler(
 				}
 				if (id === 'current') {
 					const edition = await getCurrentEdition();
+					setPublicCacheHeaders(res);
 					return res.status(200).json(edition);
 				}
 				if (kind === 'id') {
@@ -165,12 +179,15 @@ export default async function handler(
 						return res.status(400).json({ message: 'Invalid id' });
 					}
 					const edition = await getEditionById(id);
+					setPublicCacheHeaders(res);
 					return res.status(200).json(edition);
 				}
 				const edition = await getEditionBySlug(id);
+				setPublicCacheHeaders(res);
 				return res.status(200).json(edition);
 			}
 			const editions = await getEditions();
+			setPublicCacheHeaders(res);
 			return res.status(200).json(editions);
 		} catch (err) {
 			console.error('GET /api/editions failed:', err);
