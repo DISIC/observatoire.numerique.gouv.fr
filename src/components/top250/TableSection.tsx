@@ -30,6 +30,7 @@ export function Top250TableSection(props: Props) {
 		ProcedureWithFields[]
 	>(procedures ? procedures.slice(0, numberPerPage) : []);
 	const displayedProceduresRef = useRef(displayedProcedures);
+	const proceduresRef = useRef(procedures);
 
 	const onSortApply = (sortObject: ProcedureHeaderSort | null) => {
 		setCurrentSortObject(sortObject);
@@ -40,35 +41,41 @@ export function Top250TableSection(props: Props) {
 		setDisplayedProcedures([...sortedProcedures]);
 	};
 
-	const handleScroll = () => {
-		const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
-		const currentDisplayedProcedures = displayedProceduresRef.current;
-		if (
-			scrollTop + clientHeight >= scrollHeight - 1500 &&
-			scrollTop + clientHeight <= scrollHeight - 500 &&
-			procedures &&
-			procedures.length !== currentDisplayedProcedures.length
-		) {
-			setDisplayedProcedures([
-				...currentDisplayedProcedures,
-				...sortProcedures(procedures, currentSortObjectRef.current).slice(
-					currentDisplayedProcedures.length,
-					currentDisplayedProcedures.length + numberPerPage
-				)
-			]);
-			push(['trackEvent', 'top250', 'loadMore']);
-		}
-	};
-
 	useEffect(() => {
-		setTimeout(() => {
-			window.addEventListener('scroll', handleScroll);
+		const handleScroll = () => {
+			const { scrollTop, scrollHeight, clientHeight } =
+				document.documentElement;
+			const currentDisplayedProcedures = displayedProceduresRef.current;
+			const currentProcedures = proceduresRef.current;
+			if (
+				scrollTop + clientHeight >= scrollHeight - 1500 &&
+				scrollTop + clientHeight <= scrollHeight - 500 &&
+				currentProcedures &&
+				currentProcedures.length !== currentDisplayedProcedures.length
+			) {
+				setDisplayedProcedures([
+					...currentDisplayedProcedures,
+					...sortProcedures(
+						currentProcedures,
+						currentSortObjectRef.current
+					).slice(
+						currentDisplayedProcedures.length,
+						currentDisplayedProcedures.length + numberPerPage
+					)
+				]);
+				push(['trackEvent', 'top250', 'loadMore']);
+			}
+		};
+
+		const timerId = window.setTimeout(() => {
+			window.addEventListener('scroll', handleScroll, { passive: true });
 		}, 200);
 
 		return () => {
+			window.clearTimeout(timerId);
 			window.removeEventListener('scroll', handleScroll);
 		};
-	}, []);
+	}, [numberPerPage]);
 
 	useEffect(() => {
 		displayedProceduresRef.current = displayedProcedures;
@@ -79,20 +86,11 @@ export function Top250TableSection(props: Props) {
 	}, [currentSortObject]);
 
 	useEffect(() => {
+		proceduresRef.current = procedures;
 		if (procedures && procedures.length) {
 			setDisplayedProcedures(procedures.slice(0, numberPerPage));
 		}
-	}, [procedures]);
-
-	useEffect(() => {
-		setTimeout(() => {
-			window.addEventListener('scroll', handleScroll);
-		}, 200);
-
-		return () => {
-			window.removeEventListener('scroll', handleScroll);
-		};
-	}, []);
+	}, [procedures, numberPerPage]);
 
 	const table = useMemo(() => {
 		if (!procedures || procedures.length === 0) {
