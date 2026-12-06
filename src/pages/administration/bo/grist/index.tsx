@@ -37,6 +37,7 @@ export default function Grist() {
 			{ enabled: !!selectedEdition }
 		);
 	const procedures = proceduresQuery?.data || [];
+	const publishMutation = trpc.editions.publish.useMutation();
 
 	const isLoading = isLoadingEditions || isLoadingProcedures;
 
@@ -71,36 +72,25 @@ export default function Grist() {
 		const startDate = startDateRef.current?.value;
 		const endDate = endDateRef.current?.value;
 
-		if (!startDate || !endDate) return;
+		if (!startDate || !endDate || !selectedEdition) return;
 
 		setIsModalOpen(false);
 		setIsPublishing(true);
 
-		// CREATE EDITION
-		const editionResponse = await fetch('/api/editions', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
+		try {
+			await publishMutation.mutateAsync({
 				name: editionName,
 				start_date: new Date(startDate),
 				end_date: new Date(endDate),
-				created_at: new Date(),
+				gristEditionId: selectedEdition.id,
 				version: selectedVersion ?? 2
-			})
-		}).then(r => r.json());
-
-		// CREATE PROCEDURES
-		const responses = procedures.map(procedure => {
-			return fetch('/api/procedures', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ ...procedure, editionId: editionResponse.id })
 			});
-		});
-		Promise.all(responses).then(procedures => {
-			setIsPublishing(false);
 			setIsPublished(true);
-		});
+		} catch (err) {
+			console.error('Failed to publish edition:', err);
+		} finally {
+			setIsPublishing(false);
+		}
 	};
 
 	if (isPublishing)

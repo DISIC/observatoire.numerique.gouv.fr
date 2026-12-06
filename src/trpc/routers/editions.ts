@@ -1,5 +1,6 @@
+import crypto from 'crypto';
 import { deleteEdition } from '@/pages/api/editions';
-import { Edition } from '@prisma/client';
+import { Edition, Prisma } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure, router } from '../trpc';
@@ -7,9 +8,18 @@ import { fetchGristProcedures } from './grist';
 import { prisma } from '@/utils/prisma';
 import { invalidateServerCache } from '@/utils/server-cache';
 
-const PROCEDURES_CREATE_CHUNK_SIZE = 20;
-
 const objectId = z.string().regex(/^[a-f\d]{24}$/i);
+
+// Génère des identifiants 24 car. hexa croissants compatibles ObjectId (même format que schema.prisma)
+function createMonotonicObjectIdGenerator() {
+	const baseUs = Date.now() * 1000;
+	let seq = 0;
+	return () => {
+		const tsHex = (baseUs + seq++).toString(16).padStart(13, '0');
+		const randHex = crypto.randomBytes(6).toString('hex').slice(0, 11);
+		return `${tsHex}${randHex}`;
+	};
+}
 
 export const editions = router({
 	getSummary: protectedProcedure
@@ -56,6 +66,55 @@ export const editions = router({
 			}
 			return { success: true };
 		}),
+	publish: protectedProcedure
+		.input(
+			z
+				.object({
+					name: z.string().trim().min(1).max(200),
+					start_date: z.coerce.date(),
+					end_date: z.coerce.date(),
+					gristEditionId: z.number(),
+					version: z.number().int().min(1).max(1000)
+				})
+				.refine(data => data.end_date >= data.start_date, {
+					message: 'end_date must be after start_date'
+				})
+		)
+		.mutation(async ({ ctx, input }) => {
+			const procedures = await fetchGristProcedures(
+				ctx.payload,
+				input.gristEditionId
+			);
+
+			if (!procedures.length) {
+				throw new TRPCError({
+					code: 'BAD_REQUEST',
+					message: 'Aucune démarche trouvée dans Grist pour cette édition.'
+				});
+			}
+
+			try {
+				const edition = await prisma.$transaction(
+					async tx => {
+						const created = await tx.edition.create({
+							data: {
+								name: input.name,
+								start_date: input.start_date,
+								end_date: input.end_date,
+								created_at: new Date(),
+								version: input.version
+							}
+						});
+						await bulkInsertProcedures(tx, created.id, procedures);
+						return created;
+					},
+					{ timeout: 60_000 }
+				);
+				return { id: edition.id, proceduresCount: procedures.length };
+			} finally {
+				invalidateServerCache();
+			}
+		}),
 	republish: protectedProcedure
 		.input(
 			z.object({
@@ -89,7 +148,6 @@ export const editions = router({
 				});
 			}
 
-			// Vidé même en cas d'échec : l'édition a pu être modifiée en partie
 			try {
 				return await republishEdition(edition, procedures, input.version);
 			} finally {
@@ -98,42 +156,68 @@ export const editions = router({
 		})
 });
 
+async function bulkInsertProcedures(
+	tx: Prisma.TransactionClient,
+	editionId: string,
+	procedures: Awaited<ReturnType<typeof fetchGristProcedures>>
+) {
+	const nextId = createMonotonicObjectIdGenerator();
+	const procedureRows: Prisma.ProcedureCreateManyInput[] = [];
+	const fieldRows: Prisma.FieldCreateManyInput[] = [];
+
+	for (const { id: _procId, fields, ...procedure } of procedures) {
+		const procedureId = nextId();
+		procedureRows.push({
+			...procedure,
+			id: procedureId,
+			editionId
+		});
+		for (const { id: _fieldId, procedureId: _pid, ...field } of fields) {
+			fieldRows.push({
+				...field,
+				id: nextId(),
+				procedureId
+			});
+		}
+	}
+
+	await tx.procedure.createMany({ data: procedureRows });
+	if (fieldRows.length > 0) {
+		await tx.field.createMany({ data: fieldRows });
+	}
+}
+
 async function republishEdition(
 	edition: Edition,
 	procedures: Awaited<ReturnType<typeof fetchGristProcedures>>,
 	version: number
 ) {
-	await deleteEdition(edition.id);
+	await prisma.$transaction(
+		async tx => {
+			const existingProcedures = await tx.procedure.findMany({
+				where: { editionId: edition.id },
+				select: { id: true }
+			});
+			const existingIds = existingProcedures.map(p => p.id);
 
-	// Même id et même created_at : les liens et l'ordre des éditions sont conservés
-	await prisma.edition.create({
-		data: {
-			id: edition.id,
-			name: edition.name,
-			start_date: edition.start_date,
-			end_date: edition.end_date,
-			created_at: edition.created_at,
-			version
-		}
-	});
+			if (existingIds.length > 0) {
+				await tx.field.deleteMany({
+					where: { procedureId: { in: existingIds } }
+				});
+				await tx.procedure.deleteMany({
+					where: { id: { in: existingIds } }
+				});
+			}
 
-	for (let i = 0; i < procedures.length; i += PROCEDURES_CREATE_CHUNK_SIZE) {
-		await Promise.all(
-			procedures
-				.slice(i, i + PROCEDURES_CREATE_CHUNK_SIZE)
-				.map(({ id, fields, ...procedure }) =>
-					prisma.procedure.create({
-						data: {
-							...procedure,
-							editionId: edition.id,
-							fields: {
-								create: fields.map(({ id, procedureId, ...field }) => field)
-							}
-						}
-					})
-				)
-		);
-	}
+			await tx.edition.update({
+				where: { id: edition.id },
+				data: { version }
+			});
+
+			await bulkInsertProcedures(tx, edition.id, procedures);
+		},
+		{ timeout: 60_000 }
+	);
 
 	return { proceduresCount: procedures.length };
 }
