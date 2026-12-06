@@ -12,6 +12,7 @@ import {
 } from '@/utils/tools';
 import { orderByNullsLikeMongo } from '@/utils/prisma-order';
 import { prisma } from '@/utils/prisma';
+import { cachedData, cacheKey } from '@/utils/data-cache';
 import { getLastEdition } from '@/utils/editions-server';
 import { invalidateServerCache } from '@/utils/server-cache';
 
@@ -65,13 +66,32 @@ export async function getProcedures(
 		}
 	}
 
-	const procedures = await prisma.procedure.findMany({
-		orderBy,
-		where: whereRequest,
-		include: { fields: { orderBy: { id: 'asc' } } }
-	});
+	const loadProcedures = () =>
+		prisma.procedure.findMany({
+			orderBy,
+			where: whereRequest,
+			include: { fields: { orderBy: { id: 'asc' } } }
+		});
 
-	return procedures;
+	// Cache serveur uniquement hors recherche libre pour éviter la pollution du cache
+	if (!search) {
+		return cachedData(
+			cacheKey('procedures', {
+				editionId: tmpEditionId || null,
+				sort: sort || null,
+				department: department && department !== 'all' ? department : null,
+				administration:
+					administration && administration !== 'all' ? administration : null,
+				administration_central:
+					administration_central && administration_central !== 'all'
+						? administration_central
+						: null
+			}),
+			loadProcedures
+		);
+	}
+
+	return loadProcedures();
 }
 
 export async function getProcedureById(id: string) {

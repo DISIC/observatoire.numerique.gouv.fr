@@ -43,8 +43,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 	};
 
 	useEffect(() => {
+		if (!router.pathname.startsWith('/administration')) return;
 		fetchMe();
-	}, []);
+	}, [router.pathname]);
 
 	return (
 		<Context.Provider

@@ -5,24 +5,27 @@ import {
 } from '@/utils/cache-headers';
 import { Prisma } from '@prisma/client';
 import { isValidObjectId } from '@/utils/tools';
+import { cachedData, cacheKey } from '@/utils/data-cache';
 import { prisma } from '@/utils/prisma';
 
 export async function getAdministrations(editionId?: string) {
-	const where: Prisma.ProcedureWhereInput = {};
+	return cachedData(cacheKey('administrations', { editionId }), async () => {
+		const where: Prisma.ProcedureWhereInput = {};
 
-	if (editionId) {
-		where.editionId = editionId;
-	}
+		if (editionId) {
+			where.editionId = editionId;
+		}
 
-	const administrations = await prisma.procedure.groupBy({
-		by: ['administration'],
-		orderBy: {
-			administration: 'asc'
-		},
-		where
+		const administrations = await prisma.procedure.groupBy({
+			by: ['administration'],
+			orderBy: {
+				administration: 'asc'
+			},
+			where
+		});
+
+		return administrations.map(administration => administration.administration);
 	});
-
-	return administrations.map(administration => administration.administration);
 }
 
 export default async function handler(

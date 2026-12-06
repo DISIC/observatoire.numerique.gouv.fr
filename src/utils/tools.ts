@@ -4,8 +4,6 @@ import { ProcedureWithFields } from '@/types/procedure';
 import { format, isSameMonth, isSameYear } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { fr as frDsfr } from '@codegouvfr/react-dsfr';
-import { saveAs } from 'file-saver';
-import html2canvas from 'html2canvas';
 import { ProcedureKind } from '@/pages/api/indicator-scores';
 import { RecordData, validIndicatorSlugs } from './data-viz-client';
 
@@ -317,6 +315,11 @@ export const exportChartAsImage = async (
 		return;
 	}
 
+	const [{ default: html2canvas }, { saveAs }] = await Promise.all([
+		import('html2canvas'),
+		import('file-saver')
+	]);
+
 	const canvas = await html2canvas(chartSVG, {
 		logging: false,
 		useCORS: true,
@@ -351,6 +354,11 @@ export const exportChartAsPng = async (
 		console.error('Chart SVG element not found');
 		return;
 	}
+
+	const [{ default: html2canvas }, { saveAs }] = await Promise.all([
+		import('html2canvas'),
+		import('file-saver')
+	]);
 
 	const canvas = await html2canvas(chartSVG, {
 		logging: false,
@@ -417,7 +425,7 @@ export function exportTableAsCSV(tableSelector: string, title: string) {
 		.toISOString()
 		.slice(0, 10)}.csv`;
 
-	saveAs(csvBlob, filename);
+	void import('file-saver').then(({ saveAs }) => saveAs(csvBlob, filename));
 }
 
 export const getProcedureKindLabel = (
