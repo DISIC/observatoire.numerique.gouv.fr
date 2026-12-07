@@ -1,57 +1,46 @@
 #### DEPENDENCIES ####
 
-FROM node:alpine AS dependencies
+FROM node:22-alpine AS dependencies
 
 RUN mkdir /app
 WORKDIR /app
 
-COPY prisma ./
+COPY prisma ./prisma
+COPY package.json yarn.lock .yarnrc.yml ./
+COPY .yarn ./.yarn
 
-COPY package.json yarn.lock* package-lock.json* ./
-
-RUN if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm install; \
-  else npm install; \
-  fi
+RUN corepack enable && yarn install --immutable
 
 
 #### BUILDER ####
-FROM node:alpine AS builder
-ARG MONGODB_ADDON_URI
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 
-RUN npx prisma generate --schema ./prisma/schema.prisma;
-
-RUN npm install ts-node --save-dev
-
-RUN if [ -f yarn.lock ]; then yarn build; \
-  elif [ -f package-lock.json ]; then npm run build; \
-  else npm run build; \
-  fi
+RUN corepack enable && yarn prisma generate --schema ./prisma/schema.prisma
+RUN corepack enable && yarn build
 
 
 #### RUNNER ####
-FROM node:alpine AS runner
-ARG MONGODB_ADDON_URI
+FROM node:22-alpine AS runner
 WORKDIR /app
-
 
 ENV NODE_ENV=production
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
+COPY --from=builder --chown=nextjs:nodejs /app/next.config.mjs ./
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
+COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 
-COPY --from=builder /app/next.config.js ./
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/prisma ./prisma
+USER nextjs
 
 ENV PORT=3000
 EXPOSE 3000
-CMD ["sh", "-c","npx -y prisma db push --skip-generate && node server.js"]
+CMD ["npx", "next", "start"]

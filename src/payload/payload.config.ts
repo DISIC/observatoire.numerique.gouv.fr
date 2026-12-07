@@ -40,6 +40,23 @@ const getPublicOrigin = () => {
 	}
 };
 const publicOrigin = getPublicOrigin();
+const payloadSecret = process.env.PAYLOAD_SECRET || '';
+const isProductionRuntime =
+	process.env.NODE_ENV === 'production' &&
+	process.env.NEXT_PHASE !== 'phase-production-build';
+
+if (isProductionRuntime) {
+	if (payloadSecret.length < 32) {
+		throw new Error(
+			'PAYLOAD_SECRET doit être défini et contenir au moins 32 caractères en production.'
+		);
+	}
+	if (!publicOrigin) {
+		throw new Error(
+			'NEXT_PUBLIC_SERVER_URL (ou NEXTAUTH_URL) doit être défini en production.'
+		);
+	}
+}
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -54,7 +71,7 @@ export default buildConfig({
 	collections: [Admins, Media, Indicators, IndicatorLevels, Versions],
 	globals: [CMSHome, CMSHelp, CMSLegals, CMSFooter],
 	editor: lexicalEditor(),
-	secret: process.env.PAYLOAD_SECRET || '',
+	secret: payloadSecret,
 	serverURL: publicOrigin,
 	csrf: publicOrigin ? [publicOrigin] : [],
 	graphQL: {
