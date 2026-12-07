@@ -3,7 +3,8 @@ import {
 	setNoStoreHeaders,
 	setPublicCacheHeaders
 } from '@/utils/cache-headers';
-import { Field, Prisma, Procedure } from '@prisma/client';
+import { IndicatorColor, IndicatorSlug, Prisma } from '@prisma/client';
+import { z } from 'zod';
 import {
 	isJsonRequest,
 	isValidObjectId,
@@ -102,29 +103,111 @@ export async function getProcedureById(id: string) {
 	return procedure;
 }
 
-export async function createProcedure(data: Omit<Procedure, 'id'>) {
-	const { editionId, ...rest } = data;
+const objectIdString = z.string().refine(value => isValidObjectId(value), {
+	message: 'Invalid ObjectId'
+});
+
+const fieldInputSchema = z
+	.object({
+		id: z.string().optional(),
+		procedureId: z.string().optional(),
+		slug: z.nativeEnum(IndicatorSlug),
+		label: z.string(),
+		value: z.string().nullable().optional(),
+		color: z.nativeEnum(IndicatorColor),
+		noBackground: z.boolean().nullable().optional(),
+		goalReached: z.boolean().nullable().optional()
+	})
+	.strict();
+
+const procedureFieldsSchema = {
+	grist_identifier: z.number().int().nullable().optional(),
+	jdma_identifier: z.number().int().nullable().optional(),
+	title: z.string().trim().min(1).max(500),
+	title_normalized: z.string().trim().min(1).max(500),
+	ministere: z.string().max(500),
+	administration: z.string().max(500),
+	administration_central: z.string().max(500).nullable().optional(),
+	sousorg: z.string().max(500),
+	volume: z.number().int().nullable().optional(),
+	noJdma: z.boolean(),
+	editionId: objectIdString,
+	fields: z.array(fieldInputSchema).max(50)
+};
+
+const createProcedureSchema = z
+	.object({
+		id: z.string().optional(),
+		...procedureFieldsSchema
+	})
+	.strict();
+
+const updateProcedureSchema = z
+	.object({
+		...procedureFieldsSchema,
+		fields: z.array(fieldInputSchema).max(50).optional()
+	})
+	.partial()
+	.strict();
+
+type CreateProcedureInput = z.infer<typeof createProcedureSchema>;
+type UpdateProcedureInput = z.infer<typeof updateProcedureSchema>;
+
+export async function createProcedure(data: CreateProcedureInput) {
+	const { id: _id, editionId, fields, ...rest } = data;
+	const createFields = fields.map(
+		({ id: _fieldId, procedureId: _procedureId, ...field }) => field
+	);
 	const procedure = await prisma.procedure.create({
 		data: {
 			...rest,
-			edition: { connect: { id: editionId as string } }
+			edition: { connect: { id: editionId } },
+			fields: { create: createFields }
 		},
 		include: { fields: { orderBy: { id: 'asc' } } }
 	});
 	return procedure;
 }
 
-export async function updateProcedure(id: string, data: Procedure) {
-	const { editionId, ...rest } = data;
-	const procedure = await prisma.procedure.update({
-		where: { id },
-		data: {
-			...rest,
-			edition: { connect: { id: editionId as string } }
-		},
-		include: { fields: { orderBy: { id: 'asc' } }, edition: true }
+export async function updateProcedure(id: string, data: UpdateProcedureInput) {
+	const { editionId, fields, ...rest } = data;
+	const createFields = fields?.map(
+		({ id: _fieldId, procedureId: _procedureId, ...field }) => field
+	);
+
+	return prisma.$transaction(async tx => {
+		if (createFields !== undefined) {
+			await tx.field.deleteMany({ where: { procedureId: id } });
+		}
+		return tx.procedure.update({
+			where: { id },
+			data: {
+				...rest,
+				...(editionId ? { edition: { connect: { id: editionId } } } : {}),
+				...(createFields !== undefined
+					? { fields: { create: createFields } }
+					: {})
+			},
+			include: { fields: { orderBy: { id: 'asc' } }, edition: true }
+		});
 	});
-	return procedure;
+}
+
+function sendProcedureWriteError(
+	res: NextApiResponse,
+	method: string,
+	err: unknown
+) {
+	if (err instanceof Prisma.PrismaClientKnownRequestError) {
+		if (err.code === 'P2025') {
+			return res.status(404).json({ message: 'Not found' });
+		}
+		if (err.code === 'P2003') {
+			return res.status(400).json({ message: 'Invalid reference' });
+		}
+	}
+	console.error(`${method} /api/procedures failed:`, err);
+	return res.status(500).json({ message: 'Internal error' });
 }
 
 export default async function handler(
@@ -181,28 +264,34 @@ export default async function handler(
 			return res.status(500).json({ message: 'Internal error' });
 		}
 	} else if (req.method === 'POST') {
-		const { fields, id, ...rest } = req.body;
-		const createFields = fields.map((f: Field) => {
-			const { id, procedureId, ...rest } = f;
-			return rest;
-		});
-		const procedure = await createProcedure({
-			...rest,
-			fields: { create: createFields }
-		});
-		// Import Grist : les agrégats sont à recalculer
-		invalidateServerCache();
-		res.status(201).json(procedure);
+		const parsed = createProcedureSchema.safeParse(req.body);
+		if (!parsed.success) {
+			return res.status(400).json({ message: 'Invalid body' });
+		}
+		try {
+			const procedure = await createProcedure(parsed.data);
+			// Import Grist : les agrégats sont à recalculer
+			invalidateServerCache();
+			return res.status(201).json(procedure);
+		} catch (err) {
+			return sendProcedureWriteError(res, req.method, err);
+		}
 	} else if (req.method === 'PUT') {
 		const { id } = req.query;
-
-		const { fields, ...rest } = req.body;
-		const procedure = await updateProcedure(id as string, {
-			...rest,
-			fields: { create: fields }
-		});
-		invalidateServerCache();
-		res.status(200).json(procedure);
+		if (!isValidObjectId(id)) {
+			return res.status(400).json({ message: 'Invalid id' });
+		}
+		const parsed = updateProcedureSchema.safeParse(req.body);
+		if (!parsed.success) {
+			return res.status(400).json({ message: 'Invalid body' });
+		}
+		try {
+			const procedure = await updateProcedure(id, parsed.data);
+			invalidateServerCache();
+			return res.status(200).json(procedure);
+		} catch (err) {
+			return sendProcedureWriteError(res, req.method, err);
+		}
 	} else {
 		res.status(400).json({ message: 'Unsupported method' });
 	}

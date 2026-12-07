@@ -35,8 +35,15 @@ export const createContext = async (opts: CreateNextContextOptions) => {
 const t = initTRPC.context<typeof createContext>().create({
 	transformer: superjson,
 	errorFormatter({ shape, error }) {
+		const isInternalProd =
+			process.env.NODE_ENV === 'production' &&
+			error.code === 'INTERNAL_SERVER_ERROR';
+		if (isInternalProd) {
+			console.error('tRPC internal error:', error);
+		}
 		return {
 			...shape,
+			message: isInternalProd ? 'Internal server error' : shape.message,
 			data: {
 				...shape.data,
 				zodError: error.cause instanceof ZodError ? error.cause.flatten() : null
