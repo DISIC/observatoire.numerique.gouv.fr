@@ -1,6 +1,10 @@
 import { tss } from 'tss-react';
 import { fr } from '@codegouvfr/react-dsfr';
-import { base64UrlToString, getProcedureKindLabel } from '@/utils/tools';
+import {
+	base64UrlToString,
+	getProcedureKindLabel,
+	isProcedureKind
+} from '@/utils/tools';
 import { ProcedureKind } from '@/pages/api/indicator-scores';
 import Breadcrumb from '@codegouvfr/react-dsfr/Breadcrumb';
 import Tabs, { type TabsProps } from '@codegouvfr/react-dsfr/Tabs';
@@ -23,13 +27,20 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 	const kind = ctx.query.kind;
 	const tmpSlug = ctx.query.slug;
 
-	if (typeof kind !== 'string' || typeof tmpSlug !== 'string') {
+	if (!isProcedureKind(kind) || typeof tmpSlug !== 'string') {
 		return {
 			notFound: true
 		};
 	}
 
-	const slug = tmpSlug ? base64UrlToString(tmpSlug) : '';
+	let slug = '';
+	try {
+		slug = tmpSlug ? base64UrlToString(tmpSlug) : '';
+	} catch {
+		return {
+			notFound: true
+		};
+	}
 
 	return {
 		props: {

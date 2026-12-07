@@ -1,3 +1,4 @@
+import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { publicProcedure, router } from '../trpc';
 import { ZGetListParams } from '../types';
@@ -30,7 +31,7 @@ export const indicators = router({
 	getById: publicProcedure
 		.input(
 			z.object({
-				id: z.string()
+				id: z.coerce.number().int().positive()
 			})
 		)
 		.query(async ({ ctx, input }) => {
@@ -38,8 +39,16 @@ export const indicators = router({
 
 			const indicator = await ctx.payload.findByID({
 				collection: 'payload-indicators',
-				id
+				id,
+				disableErrors: true
 			});
+
+			if (!indicator) {
+				throw new TRPCError({
+					code: 'NOT_FOUND',
+					message: 'Indicator not found'
+				});
+			}
 
 			return {
 				data: indicator

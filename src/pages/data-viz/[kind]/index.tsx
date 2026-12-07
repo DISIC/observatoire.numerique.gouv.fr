@@ -4,7 +4,11 @@ import TableView from '@/components/data-viz/TableView';
 import { Loader } from '@/components/generic/Loader';
 import { ProcedureKind } from '@/pages/api/indicator-scores';
 import { useEdition, useIndicatorScoreByProcedureKind } from '@/utils/api';
-import { getProcedureKindLabel, getTableHeadersFromData } from '@/utils/tools';
+import {
+	getProcedureKindLabel,
+	getTableHeadersFromData,
+	isProcedureKind
+} from '@/utils/tools';
 import { fr } from '@codegouvfr/react-dsfr';
 import Breadcrumb from '@codegouvfr/react-dsfr/Breadcrumb';
 import { GetServerSidePropsContext } from 'next';
@@ -143,7 +147,7 @@ const TabContent = ({
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
 	const kind = ctx.query.kind;
 
-	if (typeof kind !== 'string')
+	if (!isProcedureKind(kind))
 		return {
 			notFound: true
 		};
