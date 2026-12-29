@@ -56,14 +56,16 @@ export async function getProcedures(
 		{ id: 'asc' }
 	];
 
-	if (sort) {
-		const parsed = parseProcedureSort(sort);
-		if (parsed) {
-			orderBy = [
-				orderByNullsLikeMongo('Procedure', parsed.field, parsed.direction),
-				{ id: 'asc' }
-			];
-		}
+	const parsedSort = parseProcedureSort(sort);
+	if (parsedSort) {
+		orderBy = [
+			orderByNullsLikeMongo(
+				'Procedure',
+				parsedSort.field,
+				parsedSort.direction
+			),
+			{ id: 'asc' }
+		];
 	}
 
 	const loadProcedures = () =>
@@ -73,12 +75,12 @@ export async function getProcedures(
 			include: { fields: { orderBy: { id: 'asc' } } }
 		});
 
-	// Cache serveur uniquement hors recherche libre pour éviter la pollution du cache
-	if (!search) {
+	// Cache serveur réservé au tri par défaut, hors recherche libre : chaque entrée peut contenir
+	// une édition entière, le nombre de clés possibles doit rester borné
+	if (!search && !parsedSort) {
 		return cachedData(
 			cacheKey('procedures', {
 				editionId: tmpEditionId || null,
-				sort: sort || null,
 				department: department && department !== 'all' ? department : null,
 				administration:
 					administration && administration !== 'all' ? administration : null,

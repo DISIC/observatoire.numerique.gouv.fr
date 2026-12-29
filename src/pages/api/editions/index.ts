@@ -77,7 +77,7 @@ export async function updateEdition(
 		where: { id },
 		data
 	});
-	// Un renommage ne change pas la version des données (cf. data-cache) : invalidation explicite
+	// Effet immédiat sur cette instance ; les autres suivent la version des données (cf. data-cache)
 	invalidateServerCache();
 	return edition;
 }
@@ -186,8 +186,8 @@ export default async function handler(
 				setPublicCacheHeaders(res);
 				return res.status(200).json(edition);
 			}
+			// Pas de cache HTTP : la liste sert aussi à l'administration, qui doit voir ses changements
 			const editions = await getEditions();
-			setPublicCacheHeaders(res);
 			return res.status(200).json(editions);
 		} catch (err) {
 			console.error('GET /api/editions failed:', err);

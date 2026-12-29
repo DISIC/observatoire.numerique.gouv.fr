@@ -22,6 +22,7 @@ export default function Grist() {
 	const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
 	const [isPublishing, setIsPublishing] = useState<boolean>(false);
 	const [published, setIsPublished] = useState<boolean>(false);
+	const [publishError, setPublishError] = useState<string | null>(null);
 	const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
 	const { data: editionsQuery, isLoading: isLoadingEditions } =
@@ -75,6 +76,8 @@ export default function Grist() {
 		if (!startDate || !endDate || !selectedEdition) return;
 
 		setIsModalOpen(false);
+		setIsPublished(false);
+		setPublishError(null);
 		setIsPublishing(true);
 
 		try {
@@ -88,6 +91,7 @@ export default function Grist() {
 			setIsPublished(true);
 		} catch (err) {
 			console.error('Failed to publish edition:', err);
+			setPublishError(err instanceof Error ? err.message : String(err));
 		} finally {
 			setIsPublishing(false);
 		}
@@ -129,7 +133,8 @@ export default function Grist() {
 								versionsList.length ? String(versionsList[0].number) : undefined
 							}
 							onChange={v => {
-								setSelectedVersion(Number(v));
+								// LightSelect appelle onChange avec une valeur vide au montage
+								if (v) setSelectedVersion(Number(v));
 							}}
 						/>
 					</div>
@@ -158,6 +163,17 @@ export default function Grist() {
 								}}
 								severity="success"
 								title="L'édition a bien été publiée"
+							/>
+						</div>
+					)}
+					{publishError && (
+						<div className={cx(fr.cx('fr-container', 'fr-mb-10v'))}>
+							<Alert
+								closable
+								description={publishError}
+								onClose={() => setPublishError(null)}
+								severity="error"
+								title="La publication a échoué"
 							/>
 						</div>
 					)}

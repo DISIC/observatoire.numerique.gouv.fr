@@ -111,6 +111,17 @@ export const editions = router({
 					{ timeout: 60_000 }
 				);
 				return { id: edition.id, proceduresCount: procedures.length };
+			} catch (err) {
+				if (
+					err instanceof Prisma.PrismaClientKnownRequestError &&
+					err.code === 'P2002'
+				) {
+					throw new TRPCError({
+						code: 'CONFLICT',
+						message: `Une édition nommée « ${input.name} » existe déjà.`
+					});
+				}
+				throw err;
 			} finally {
 				invalidateServerCache();
 			}
@@ -194,6 +205,12 @@ async function republishEdition(
 ) {
 	await prisma.$transaction(
 		async tx => {
+			// En premier : verrouille l'édition, une republication simultanée attend la fin de celle-ci
+			await tx.edition.update({
+				where: { id: edition.id },
+				data: { version }
+			});
+
 			const existingProcedures = await tx.procedure.findMany({
 				where: { editionId: edition.id },
 				select: { id: true }
@@ -208,11 +225,6 @@ async function republishEdition(
 					where: { id: { in: existingIds } }
 				});
 			}
-
-			await tx.edition.update({
-				where: { id: edition.id },
-				data: { version }
-			});
 
 			await bulkInsertProcedures(tx, edition.id, procedures);
 		},

@@ -9,6 +9,26 @@ type AuthContext = {
 	refetchUser: () => Promise<void>;
 };
 
+// Le cookie de session est HttpOnly : ce témoin évite d'appeler /me pour les visiteurs anonymes
+const SESSION_HINT_KEY = 'observatoire-admin-session';
+
+const hasSessionHint = () => {
+	try {
+		return localStorage.getItem(SESSION_HINT_KEY) !== null;
+	} catch {
+		return false;
+	}
+};
+
+const updateSessionHint = (isLogged: boolean) => {
+	try {
+		if (isLogged) localStorage.setItem(SESSION_HINT_KEY, '1');
+		else localStorage.removeItem(SESSION_HINT_KEY);
+	} catch {
+		// Stockage indisponible : le lien d'administration n'apparaîtra pas sur le site public
+	}
+};
+
 const Context = createContext({} as AuthContext);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -22,6 +42,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 		await fetch(`/api/auth/removeCookie`, {
 			method: 'POST'
 		}).then(() => {
+			updateSessionHint(false);
 			setUser(null);
 		});
 	};
@@ -32,18 +53,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 				req.json()
 			);
 
-			if (result && result.user !== null) {
-				setUser(result.user);
-			} else {
-				setUser(null);
-			}
+			const currentUser = result?.user ?? null;
+			updateSessionHint(currentUser !== null);
+			setUser(currentUser);
 		} catch (e) {
 			console.log('error : ', e);
 		}
 	};
 
 	useEffect(() => {
-		if (!router.pathname.startsWith('/administration')) return;
+		if (!router.pathname.startsWith('/administration') && !hasSessionHint())
+			return;
 		fetchMe();
 	}, [router.pathname]);
 
