@@ -68,7 +68,8 @@ export default buildConfig({
 		pool: {
 			connectionString:
 				process.env.DATABASE_URI || process.env.POSTGRESQL_ADDON_URI || '',
-			max: Number(process.env.PAYLOAD_DB_POOL_MAX ?? 5)
+			max: Number(process.env.PAYLOAD_DB_POOL_MAX ?? 2),
+			idleTimeoutMillis: 30_000
 		},
 		schemaName: 'payload',
 		push: false,

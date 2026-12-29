@@ -22,6 +22,7 @@ export default function Grist() {
 	const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
 	const [isPublishing, setIsPublishing] = useState<boolean>(false);
 	const [published, setIsPublished] = useState<boolean>(false);
+	const [publishError, setPublishError] = useState<string | null>(null);
 	const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
 	const { data: editionsQuery, isLoading: isLoadingEditions } =
@@ -37,6 +38,7 @@ export default function Grist() {
 			{ enabled: !!selectedEdition }
 		);
 	const procedures = proceduresQuery?.data || [];
+	const publishMutation = trpc.editions.publish.useMutation();
 
 	const isLoading = isLoadingEditions || isLoadingProcedures;
 
@@ -71,36 +73,28 @@ export default function Grist() {
 		const startDate = startDateRef.current?.value;
 		const endDate = endDateRef.current?.value;
 
-		if (!startDate || !endDate) return;
+		if (!startDate || !endDate || !selectedEdition) return;
 
 		setIsModalOpen(false);
+		setIsPublished(false);
+		setPublishError(null);
 		setIsPublishing(true);
 
-		// CREATE EDITION
-		const editionResponse = await fetch('/api/editions', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
+		try {
+			await publishMutation.mutateAsync({
 				name: editionName,
 				start_date: new Date(startDate),
 				end_date: new Date(endDate),
-				created_at: new Date(),
+				gristEditionId: selectedEdition.id,
 				version: selectedVersion ?? 2
-			})
-		}).then(r => r.json());
-
-		// CREATE PROCEDURES
-		const responses = procedures.map(procedure => {
-			return fetch('/api/procedures', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ ...procedure, editionId: editionResponse.id })
 			});
-		});
-		Promise.all(responses).then(procedures => {
-			setIsPublishing(false);
 			setIsPublished(true);
-		});
+		} catch (err) {
+			console.error('Failed to publish edition:', err);
+			setPublishError(err instanceof Error ? err.message : String(err));
+		} finally {
+			setIsPublishing(false);
+		}
 	};
 
 	if (isPublishing)
@@ -139,7 +133,8 @@ export default function Grist() {
 								versionsList.length ? String(versionsList[0].number) : undefined
 							}
 							onChange={v => {
-								setSelectedVersion(Number(v));
+								// LightSelect appelle onChange avec une valeur vide au montage
+								if (v) setSelectedVersion(Number(v));
 							}}
 						/>
 					</div>
@@ -168,6 +163,17 @@ export default function Grist() {
 								}}
 								severity="success"
 								title="L'édition a bien été publiée"
+							/>
+						</div>
+					)}
+					{publishError && (
+						<div className={cx(fr.cx('fr-container', 'fr-mb-10v'))}>
+							<Alert
+								closable
+								description={publishError}
+								onClose={() => setPublishError(null)}
+								severity="error"
+								title="La publication a échoué"
 							/>
 						</div>
 					)}

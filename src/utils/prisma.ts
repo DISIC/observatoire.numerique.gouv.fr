@@ -7,7 +7,7 @@ const withConnectionLimit = (url: string | undefined) => {
 	if (!parsed.searchParams.has('connection_limit')) {
 		parsed.searchParams.set(
 			'connection_limit',
-			process.env.PRISMA_CONNECTION_LIMIT ?? '5'
+			process.env.PRISMA_CONNECTION_LIMIT ?? '3'
 		);
 	}
 	return parsed.toString();

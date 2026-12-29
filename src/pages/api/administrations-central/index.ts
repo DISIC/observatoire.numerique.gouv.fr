@@ -4,6 +4,7 @@ import {
 	setPublicCacheHeaders
 } from '@/utils/cache-headers';
 import { prisma } from '@/utils/prisma';
+import { cachedData, cacheKey } from '@/utils/data-cache';
 import { isValidObjectId } from '@/utils/tools';
 import { getLastEdition } from '@/utils/editions-server';
 
@@ -11,22 +12,27 @@ export async function getAdministrationsCentral(editionId?: string) {
 	const targetEditionId = editionId ?? (await getLastEdition())?.id;
 	if (!targetEditionId) return [];
 
-	const administrationCentrals = await prisma.procedure.groupBy({
-		by: ['administration_central'],
-		where: {
-			editionId: targetEditionId,
-			administration_central: {
-				not: null
-			}
-		},
-		orderBy: {
-			administration_central: 'asc'
-		}
-	});
+	return cachedData(
+		cacheKey('administrations-central', { editionId: targetEditionId }),
+		async () => {
+			const administrationCentrals = await prisma.procedure.groupBy({
+				by: ['administration_central'],
+				where: {
+					editionId: targetEditionId,
+					administration_central: {
+						not: null
+					}
+				},
+				orderBy: {
+					administration_central: 'asc'
+				}
+			});
 
-	return administrationCentrals.map(
-		administrationCentral =>
-			administrationCentral.administration_central as string
+			return administrationCentrals.map(
+				administrationCentral =>
+					administrationCentral.administration_central as string
+			);
+		}
 	);
 }
 

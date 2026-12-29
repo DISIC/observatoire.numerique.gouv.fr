@@ -12,6 +12,7 @@ import {
 } from '@/utils/tools';
 import { orderByNullsLikeMongo } from '@/utils/prisma-order';
 import { prisma } from '@/utils/prisma';
+import { cachedData, cacheKey } from '@/utils/data-cache';
 import { getLastEdition } from '@/utils/editions-server';
 import { invalidateServerCache } from '@/utils/server-cache';
 
@@ -55,23 +56,44 @@ export async function getProcedures(
 		{ id: 'asc' }
 	];
 
-	if (sort) {
-		const parsed = parseProcedureSort(sort);
-		if (parsed) {
-			orderBy = [
-				orderByNullsLikeMongo('Procedure', parsed.field, parsed.direction),
-				{ id: 'asc' }
-			];
-		}
+	const parsedSort = parseProcedureSort(sort);
+	if (parsedSort) {
+		orderBy = [
+			orderByNullsLikeMongo(
+				'Procedure',
+				parsedSort.field,
+				parsedSort.direction
+			),
+			{ id: 'asc' }
+		];
 	}
 
-	const procedures = await prisma.procedure.findMany({
-		orderBy,
-		where: whereRequest,
-		include: { fields: { orderBy: { id: 'asc' } } }
-	});
+	const loadProcedures = () =>
+		prisma.procedure.findMany({
+			orderBy,
+			where: whereRequest,
+			include: { fields: { orderBy: { id: 'asc' } } }
+		});
 
-	return procedures;
+	// Cache serveur réservé au tri par défaut, hors recherche libre : chaque entrée peut contenir
+	// une édition entière, le nombre de clés possibles doit rester borné
+	if (!search && !parsedSort) {
+		return cachedData(
+			cacheKey('procedures', {
+				editionId: tmpEditionId || null,
+				department: department && department !== 'all' ? department : null,
+				administration:
+					administration && administration !== 'all' ? administration : null,
+				administration_central:
+					administration_central && administration_central !== 'all'
+						? administration_central
+						: null
+			}),
+			loadProcedures
+		);
+	}
+
+	return loadProcedures();
 }
 
 export async function getProcedureById(id: string) {

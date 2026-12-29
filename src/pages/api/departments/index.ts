@@ -5,6 +5,7 @@ import {
 } from '@/utils/cache-headers';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/utils/prisma';
+import { cachedData, cacheKey } from '@/utils/data-cache';
 import { isValidObjectId } from '@/utils/tools';
 
 const DEPARTMENT_KINDS = ['base', 'old'] as const;
@@ -18,28 +19,30 @@ export async function getDepartments(
 	kind: DepartmentKind = 'base',
 	editionId?: string
 ) {
-	const where: Prisma.ProcedureWhereInput = {};
+	return cachedData(cacheKey('departments', { kind, editionId }), async () => {
+		const where: Prisma.ProcedureWhereInput = {};
 
-	if (editionId) {
-		where.editionId = editionId;
-	}
+		if (editionId) {
+			where.editionId = editionId;
+		}
 
-	const departments =
-		kind === 'old'
-			? await prisma.oldProcedure.groupBy({
-					by: ['ministere'],
-					orderBy: {
-						ministere: 'asc'
-					}
-			  })
-			: await prisma.procedure.groupBy({
-					by: ['ministere'],
-					where,
-					orderBy: {
-						ministere: 'asc'
-					}
-			  });
-	return departments.map(department => department.ministere);
+		const departments =
+			kind === 'old'
+				? await prisma.oldProcedure.groupBy({
+						by: ['ministere'],
+						orderBy: {
+							ministere: 'asc'
+						}
+				  })
+				: await prisma.procedure.groupBy({
+						by: ['ministere'],
+						where,
+						orderBy: {
+							ministere: 'asc'
+						}
+				  });
+		return departments.map(department => department.ministere);
+	});
 }
 
 export default async function handler(

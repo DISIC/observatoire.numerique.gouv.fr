@@ -29,13 +29,16 @@ export default function ObservatoireEdition() {
 		data: procedures,
 		isError,
 		isLoading
-	} = useProcedures({
-		search,
-		editionId: edition?.id as string,
-		administration_central: selectedAdministrationCentral,
-		department: selectedDepartment,
-		administration: selectedAdministration
-	});
+	} = useProcedures(
+		{
+			search,
+			editionId: edition?.id,
+			administration_central: selectedAdministrationCentral,
+			department: selectedDepartment,
+			administration: selectedAdministration
+		},
+		{ enabled: Boolean(edition?.id) }
+	);
 
 	if (!edition) return;
 

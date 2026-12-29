@@ -1,36 +1,41 @@
 import useSWR from 'swr';
-import { parse as superJSONParse, stringify } from 'superjson';
 import { ProcedureWithFields } from '@/types/procedure';
 import { Edition, OldProcedure } from '@prisma/client';
 import { ProcedureKind } from '@/pages/api/indicator-scores';
 import {
 	GetIndicatorEvolutionProps,
-	IndicatorEvolutionResponse,
-	RecordDataGrouped
+	IndicatorEvolutionResponse
 } from '@/pages/api/indicator-evolution';
 import { InterministerielScoresResponse } from '@/pages/api/interministeriel-scores';
 import { RecordData } from './data-viz-client';
 
+async function jsonFetcher(input: string) {
+	const res = await fetch(input);
+	if (!res.ok) throw new Error(`GET ${input} failed: ${res.status}`);
+	return res.json();
+}
+
+function toSearchParams(params: Record<string, unknown>) {
+	const entries: [string, string][] = [];
+	for (const [key, value] of Object.entries(params)) {
+		if (value !== undefined) {
+			entries.push([key, String(value)]);
+		}
+	}
+	return new URLSearchParams(entries);
+}
+
 type OldProceduresProps = {
-	xwiki_edition: string;
+	xwiki_edition?: string;
 	search?: string;
 	sort?: string;
 	department?: string;
 };
 export function useOldProcedures(props: OldProceduresProps) {
-	// REMOVE UNDEFINED TO AVOID ISSUES IN URLSEARCHPARAMS
-	const fakeProps: { [key: string]: any } = props;
-	Object.keys(fakeProps).forEach(
-		key => fakeProps[key] === undefined && delete fakeProps[key]
-	);
-
-	const searchUrl = new URLSearchParams(fakeProps);
-	const { data, error, isLoading } = useSWR(
-		`/api/old-procedures?${searchUrl}`,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<OldProcedure[]>(stringify(await res.json()));
-		}
+	const searchUrl = toSearchParams(props);
+	const { data, error, isLoading } = useSWR<OldProcedure[]>(
+		props.xwiki_edition ? `/api/old-procedures?${searchUrl}` : null,
+		jsonFetcher
 	);
 
 	return {
@@ -48,20 +53,15 @@ export type ProceduresProps = {
 	administration?: string;
 	administration_central?: string;
 };
-export function useProcedures(props: ProceduresProps) {
-	// REMOVE UNDEFINED TO AVOID ISSUES IN URLSEARCHPARAMS
-	const fakeProps: { [key: string]: any } = props;
-	Object.keys(fakeProps).forEach(
-		key => fakeProps[key] === undefined && delete fakeProps[key]
-	);
-
-	const searchUrl = new URLSearchParams(fakeProps);
-	const { data, error, isLoading } = useSWR(
-		`/api/procedures?${searchUrl}`,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<ProcedureWithFields[]>(stringify(await res.json()));
-		}
+export function useProcedures(
+	props: ProceduresProps,
+	options: { enabled?: boolean } = {}
+) {
+	const { enabled = true } = options;
+	const searchUrl = toSearchParams(props);
+	const { data, error, isLoading } = useSWR<ProcedureWithFields[]>(
+		enabled ? `/api/procedures?${searchUrl}` : null,
+		jsonFetcher
 	);
 
 	return {
@@ -72,12 +72,9 @@ export function useProcedures(props: ProceduresProps) {
 }
 
 export function useProcedureById(id: string) {
-	const { data, error, isLoading } = useSWR(
+	const { data, error, isLoading } = useSWR<ProcedureWithFields>(
 		id ? `/api/procedures?id=${id}` : null,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<ProcedureWithFields>(stringify(await res.json()));
-		}
+		jsonFetcher
 	);
 
 	return {
@@ -88,13 +85,7 @@ export function useProcedureById(id: string) {
 }
 
 export function useEditions() {
-	const { data, error } = useSWR(
-		`/api/editions`,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<Edition[]>(stringify(await res.json()));
-		}
-	);
+	const { data, error } = useSWR<Edition[]>(`/api/editions`, jsonFetcher);
 
 	return {
 		data,
@@ -110,12 +101,9 @@ type EditionProps = {
 
 export function useEdition(props: EditionProps) {
 	const { id, kind } = props;
-	const { data, error } = useSWR(
+	const { data, error } = useSWR<Edition>(
 		id ? `/api/editions?id=${id}&kind=${kind}` : null,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<Edition>(stringify(await res.json()));
-		}
+		jsonFetcher
 	);
 
 	return {
@@ -129,14 +117,11 @@ export function useDepartments(
 	kind: 'base' | 'old' = 'base',
 	editionId: string | undefined
 ) {
-	const { data, error, isLoading } = useSWR(
+	const { data, error, isLoading } = useSWR<string[]>(
 		`/api/departments?kind=${kind}${
 			editionId ? `&editionId=${editionId}` : ''
 		}`,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<string[]>(stringify(await res.json()));
-		}
+		jsonFetcher
 	);
 
 	return {
@@ -147,13 +132,9 @@ export function useDepartments(
 }
 
 export function useAdministrations(editionId: string | undefined) {
-	const { data, error, isLoading } = useSWR(
+	const { data, error, isLoading } = useSWR<string[]>(
 		editionId ? `/api/administrations?editionId=${editionId}` : null,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			if (!res.ok) throw new Error(`GET ${input} failed: ${res.status}`);
-			return superJSONParse<string[]>(stringify(await res.json()));
-		}
+		jsonFetcher
 	);
 
 	return {
@@ -164,12 +145,9 @@ export function useAdministrations(editionId: string | undefined) {
 }
 
 export function useProcedureGroupByKind({ kind }: { kind: ProcedureKind }) {
-	const { data, error, isLoading } = useSWR(
+	const { data, error, isLoading } = useSWR<string[]>(
 		`/api/procedure-group?kind=${kind}`,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<string[]>(stringify(await res.json()));
-		}
+		jsonFetcher
 	);
 
 	return {
@@ -186,12 +164,9 @@ type IndicatorScoreByProcedureKindProps = {
 export function useIndicatorScoreByProcedureKind({
 	kind
 }: IndicatorScoreByProcedureKindProps) {
-	const { data, error, isLoading } = useSWR(
+	const { data, error, isLoading } = useSWR<RecordData[]>(
 		`/api/indicator-scores?kind=${kind}`,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<RecordData[]>(stringify(await res.json()));
-		}
+		jsonFetcher
 	);
 
 	return {
@@ -210,12 +185,9 @@ export function useIndicatorScoreByProcedureKindSlug({
 	kind,
 	slug
 }: IndicatorScoreByProcedureKindSlugProps) {
-	const { data, error, isLoading } = useSWR(
-		`/api/indicator-scores?kind=${kind}&slug=${slug}`,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<RecordData>(stringify(await res.json()));
-		}
+	const { data, error, isLoading } = useSWR<RecordData>(
+		slug ? `/api/indicator-scores?kind=${kind}&slug=${slug}` : null,
+		jsonFetcher
 	);
 
 	return {
@@ -226,12 +198,9 @@ export function useIndicatorScoreByProcedureKindSlug({
 }
 
 export function useAdministrationsCentral(editionId?: string) {
-	const { data, error, isLoading } = useSWR(
+	const { data, error, isLoading } = useSWR<string[]>(
 		`/api/administrations-central${editionId ? `?editionId=${editionId}` : ''}`,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<string[]>(stringify(await res.json()));
-		}
+		jsonFetcher
 	);
 
 	return {
@@ -242,14 +211,9 @@ export function useAdministrationsCentral(editionId?: string) {
 }
 
 export function useInterministerielScores() {
-	const { data, error, isLoading } = useSWR(
+	const { data, error, isLoading } = useSWR<InterministerielScoresResponse>(
 		'/api/interministeriel-scores',
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<InterministerielScoresResponse>(
-				stringify(await res.json())
-			);
-		}
+		jsonFetcher
 	);
 
 	return {
@@ -264,20 +228,10 @@ export function useIndicatorEvolution(
 	options: { enabled?: boolean } = {}
 ) {
 	const { enabled = true } = options;
-	const fakeProps: { [key: string]: any } = props;
-	Object.keys(fakeProps).forEach(
-		key => fakeProps[key] === undefined && delete fakeProps[key]
-	);
-
-	const searchUrl = new URLSearchParams(fakeProps);
-	const { data, error, isLoading } = useSWR(
+	const searchUrl = toSearchParams(props);
+	const { data, error, isLoading } = useSWR<IndicatorEvolutionResponse>(
 		enabled ? `/api/indicator-evolution?${searchUrl}` : null,
-		async function (input: RequestInfo, init?: RequestInit) {
-			const res = await fetch(input, init);
-			return superJSONParse<IndicatorEvolutionResponse>(
-				stringify(await res.json())
-			);
-		}
+		jsonFetcher
 	);
 
 	return {
