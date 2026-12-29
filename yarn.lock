@@ -4349,11 +4349,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@payloadcms/db-postgres@npm:3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/db-postgres@npm:3.90.2"
+"@payloadcms/db-postgres@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/db-postgres@npm:3.97.0"
   dependencies:
-    "@payloadcms/drizzle": "npm:3.90.2"
+    "@payloadcms/drizzle": "npm:3.97.0"
     "@types/pg": "npm:8.20.0"
     console-table-printer: "npm:2.12.1"
     drizzle-kit: "npm:0.31.7"
@@ -4363,14 +4363,14 @@ __metadata:
     to-snake-case: "npm:1.0.0"
     uuid: "npm:13.0.2"
   peerDependencies:
-    payload: 3.90.2
-  checksum: 10c0/b8e17a1a7388e9803af7162a987ed242bbe59ffed0d428a2f8dbe329324f4f12e2925ecc03fbdca138b6bff78bf40c0f7ff7678467c7636012ecd2222a960a36
+    payload: 3.97.0
+  checksum: 10c0/91ce815457d84d441abdeac6ce86724a460d0472ff97a6144e64d595fd4872eefe9d347f976eee512b5b1f942ecb717e788b85a5fa541bbda17e1b577ddca0cc
   languageName: node
   linkType: hard
 
-"@payloadcms/drizzle@npm:3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/drizzle@npm:3.90.2"
+"@payloadcms/drizzle@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/drizzle@npm:3.97.0"
   dependencies:
     console-table-printer: "npm:2.12.1"
     dequal: "npm:2.0.3"
@@ -4379,49 +4379,49 @@ __metadata:
     to-snake-case: "npm:1.0.0"
     uuid: "npm:13.0.2"
   peerDependencies:
-    payload: 3.90.2
-  checksum: 10c0/5d6b6b7ae4d2ea2ca12511a71880f689479c2cfed66fc13115d03a0df3780ac37c218c44dd55b36c3cd06d7146fca97f605294efd666dd8f813fbaac6e6a7103
+    payload: 3.97.0
+  checksum: 10c0/47d75608ed325f6457ee4fa03592de075d85a2e3963f7a0bc7294b29c8c751a2b601fe43367b24b19ce1d578fbd99e3f2437f4f3876d045c86a44a72a6f5ba85
   languageName: node
   linkType: hard
 
-"@payloadcms/email-nodemailer@npm:3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/email-nodemailer@npm:3.90.2"
+"@payloadcms/email-nodemailer@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/email-nodemailer@npm:3.97.0"
   dependencies:
-    nodemailer: "npm:^9.1.1"
+    nodemailer: "npm:^10.1.1"
   peerDependencies:
-    payload: 3.90.2
-  checksum: 10c0/b0ad5eaf2f5b4bb7667d71e6e2060f1933e8fa023c7800f403cdbd58fa35c2af72a17863ee2ea85106d28ab6c70677c3d1b76180bb10704022d402f8bad21100
+    payload: 3.97.0
+  checksum: 10c0/4686a27d6d78f4648f08bacdcb9babb19c465ba2cf250512c9ec3ec5d1af5731d652f34c0089ce0511b6f97a4798a5add6f5baa3c9dc38b7375a64eec495f35a
   languageName: node
   linkType: hard
 
-"@payloadcms/graphql@npm:3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/graphql@npm:3.90.2"
+"@payloadcms/graphql@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/graphql@npm:3.97.0"
   dependencies:
     graphql-scalars: "npm:1.22.2"
     pluralize: "npm:8.0.0"
     ts-essentials: "npm:10.0.3"
-    tsx: "npm:4.22.4"
+    tsx: "npm:4.23.15"
   peerDependencies:
     graphql: ^16.8.1
-    payload: 3.90.2
+    payload: 3.97.0
   bin:
     payload-graphql: bin.js
-  checksum: 10c0/f16a5d3613fc0b22ec0b22eca4c5ddf64312672617cbb86760fbdd1d4dd3de3bb36441ba818a4e98504f7c1170af780664be7cd04d0b9e38d8cfd8a890ffc429
+  checksum: 10c0/038377f0e0c90d5f1786f8bce85019e469eaf9bc03821c96b5860b29dc43b18fa4e1a7cb77cdf930894c49bfe534b9879e8de04144096999a146036cb3e96b13
   languageName: node
   linkType: hard
 
-"@payloadcms/next@npm:^3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/next@npm:3.90.2"
+"@payloadcms/next@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/next@npm:3.97.0"
   dependencies:
     "@dnd-kit/core": "npm:6.3.1"
     "@dnd-kit/modifiers": "npm:9.0.0"
     "@dnd-kit/sortable": "npm:10.0.0"
-    "@payloadcms/graphql": "npm:3.90.2"
-    "@payloadcms/translations": "npm:3.90.2"
-    "@payloadcms/ui": "npm:3.90.2"
+    "@payloadcms/graphql": "npm:3.97.0"
+    "@payloadcms/translations": "npm:3.97.0"
+    "@payloadcms/ui": "npm:3.97.0"
     busboy: "npm:^1.6.0"
     dequal: "npm:2.0.3"
     file-type: "npm:21.3.4"
@@ -4434,47 +4434,47 @@ __metadata:
     uuid: "npm:13.0.2"
   peerDependencies:
     graphql: ^16.8.1
-    next: ">=15.2.9 <15.3.0 || >=15.3.9 <15.4.0 || >=15.4.11 <15.5.0 || >=16.3.3 <17.0.0"
-    payload: 3.90.2
-  checksum: 10c0/356123173dba775b9d42fc06f731c9466a623a6a6595e1dcafb1a8892c9aacd44b4801cbc92634833bc191d20ffe8185bca73e54a12a7596efb0c47df947c8b9
+    next: ">=15.2.9 <15.3.0 || >=15.3.9 <15.4.0 || >=15.4.11 <15.5.0 || >=16.4.5 <17.0.0"
+    payload: 3.97.0
+  checksum: 10c0/3d8ab68b42dd7c69f65d7c60d718a5ae74169d32da39f8afbcbe8e45a2b45cb9b63d1cfa6c9fda7d4a83effbcb7ab560746060830ac84001e35ca49fdbdcdaf0
   languageName: node
   linkType: hard
 
-"@payloadcms/payload-cloud@npm:^3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/payload-cloud@npm:3.90.2"
+"@payloadcms/payload-cloud@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/payload-cloud@npm:3.97.0"
   dependencies:
     "@aws-sdk/client-cognito-identity": "npm:^3.614.0"
     "@aws-sdk/client-s3": "npm:^3.614.0"
     "@aws-sdk/credential-providers": "npm:^3.614.0"
     "@aws-sdk/lib-storage": "npm:^3.614.0"
-    "@payloadcms/email-nodemailer": "npm:3.90.2"
+    "@payloadcms/email-nodemailer": "npm:3.97.0"
     amazon-cognito-identity-js: "npm:^6.1.2"
-    nodemailer: "npm:^9.1.1"
+    nodemailer: "npm:^10.1.1"
   peerDependencies:
-    payload: 3.90.2
-  checksum: 10c0/bad618421cf2c968c631fb779edbca9ed4f8f7a820e2e6dfc556bea9f1a09700194a7d911126e366b02907ec5b52d338eb99729aaa0b142131c27cc12da950de
+    payload: 3.97.0
+  checksum: 10c0/a4b3af882ff853e6686579b245068282f23a4c03598fe66aa51860dc5dacf95568190cd4c7d95c13c99931affc8fc02c429933eaf93f9220246c29e3ce6c08f4
   languageName: node
   linkType: hard
 
-"@payloadcms/plugin-cloud-storage@npm:3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/plugin-cloud-storage@npm:3.90.2"
+"@payloadcms/plugin-cloud-storage@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/plugin-cloud-storage@npm:3.97.0"
   dependencies:
-    "@payloadcms/ui": "npm:3.90.2"
+    "@payloadcms/ui": "npm:3.97.0"
     find-node-modules: "npm:^2.1.3"
     range-parser: "npm:^1.2.1"
   peerDependencies:
-    payload: 3.90.2
-    react: ^19.0.1 || ^19.1.2 || ^19.2.1
-    react-dom: ^19.0.1 || ^19.1.2 || ^19.2.1
-  checksum: 10c0/64a59f5d6b5f74da0492759db117b68d77a1621ba0a5341e11687d95221a2c1a5232ae5315866d23ecc697807c2b29b697c72b80c6e26e364e3ed8a19d529afd
+    payload: 3.97.0
+    react: ~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1
+    react-dom: ~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1
+  checksum: 10c0/078c8d0f533fa185a44c8b377578aadc8b350c89314cdf97b630bae5de35685a232b4c64426d51df1c5d6e7584ae6bdb64b9b5ca3cbd5c519edf4f864d4e2514
   languageName: node
   linkType: hard
 
-"@payloadcms/richtext-lexical@npm:^3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/richtext-lexical@npm:3.90.2"
+"@payloadcms/richtext-lexical@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/richtext-lexical@npm:3.97.0"
   dependencies:
     "@lexical/clipboard": "npm:0.50.0"
     "@lexical/headless": "npm:0.50.0"
@@ -4487,10 +4487,9 @@ __metadata:
     "@lexical/selection": "npm:0.50.0"
     "@lexical/table": "npm:0.50.0"
     "@lexical/utils": "npm:0.50.0"
-    "@payloadcms/translations": "npm:3.90.2"
-    "@payloadcms/ui": "npm:3.90.2"
+    "@payloadcms/translations": "npm:3.97.0"
+    "@payloadcms/ui": "npm:3.97.0"
     acorn: "npm:8.16.0"
-    bson-objectid: "npm:2.0.4"
     csstype: "npm:3.1.3"
     dequal: "npm:2.0.3"
     escape-html: "npm:1.0.3"
@@ -4506,40 +4505,40 @@ __metadata:
   peerDependencies:
     "@faceless-ui/modal": 3.0.0
     "@faceless-ui/scroll-info": 2.0.0
-    "@payloadcms/next": 3.90.2
-    payload: 3.90.2
-    react: ^19.0.1 || ^19.1.2 || ^19.2.1
-    react-dom: ^19.0.1 || ^19.1.2 || ^19.2.1
-  checksum: 10c0/9f52c4f588ffbf66fdd3b21f2287f1d761e70dc35e305a28a34c5779d72edc963d0d513015edf9e7a87d5287a8bd9fe87417799dc0e6a5662b9c7d4b89c0b5a1
+    "@payloadcms/next": 3.97.0
+    payload: 3.97.0
+    react: ~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1
+    react-dom: ~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1
+  checksum: 10c0/fb9b080d668ab6e6cf5f84de07ab541c208324959f66554c20c77cff572be33794eec113dc0dca2e5a9f0bda4203e9e6957fea19257fefa230d9506b21003b67
   languageName: node
   linkType: hard
 
-"@payloadcms/storage-s3@npm:^3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/storage-s3@npm:3.90.2"
+"@payloadcms/storage-s3@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/storage-s3@npm:3.97.0"
   dependencies:
     "@aws-sdk/client-s3": "npm:^3.614.0"
     "@aws-sdk/lib-storage": "npm:^3.614.0"
     "@aws-sdk/s3-request-presigner": "npm:^3.614.0"
-    "@payloadcms/plugin-cloud-storage": "npm:3.90.2"
+    "@payloadcms/plugin-cloud-storage": "npm:3.97.0"
   peerDependencies:
-    payload: 3.90.2
-  checksum: 10c0/933a45734a784064bdc36d444d94679b673303602a7b5ef2ef60a2c6eb0dbbb58b4975c59bbac993678e5ee5e8ac07f62384ef6f91fc44194106ed9d5e08f31b
+    payload: 3.97.0
+  checksum: 10c0/ffcc1db453e3138b1054191e05adc5cd0924d1dbf39e2cadc7b5100bda04d117960a0dc5895ed8b5eccc46736850b7a0b9994418b169003f8bb0ba2c20a8f245
   languageName: node
   linkType: hard
 
-"@payloadcms/translations@npm:3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/translations@npm:3.90.2"
+"@payloadcms/translations@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/translations@npm:3.97.0"
   dependencies:
     date-fns: "npm:4.1.0"
-  checksum: 10c0/4e510d5f5c42cea7768d5ca3b6ea1ea3cb13f24f6c0ce9d7300e82a83572ef830e03159374bfd830625c77c82c6874fe9f24890e967f0b826b4d11aafe420334
+  checksum: 10c0/bb88daf150bec2d58eb6dbc4a31f69fa2c047a19e375a1015097da634730e62a1f19dc24b22e26508859244152735930d04a955a48ab1061814b0f1f4942e506
   languageName: node
   linkType: hard
 
-"@payloadcms/ui@npm:3.90.2":
-  version: 3.90.2
-  resolution: "@payloadcms/ui@npm:3.90.2"
+"@payloadcms/ui@npm:3.97.0":
+  version: 3.97.0
+  resolution: "@payloadcms/ui@npm:3.97.0"
   dependencies:
     "@date-fns/tz": "npm:1.2.0"
     "@dnd-kit/core": "npm:6.3.1"
@@ -4549,9 +4548,8 @@ __metadata:
     "@faceless-ui/scroll-info": "npm:2.0.0"
     "@faceless-ui/window-info": "npm:3.0.1"
     "@monaco-editor/react": "npm:4.7.0"
-    "@payloadcms/translations": "npm:3.90.2"
+    "@payloadcms/translations": "npm:3.97.0"
     "@swc/helpers": "npm:>=0.5.17"
-    bson-objectid: "npm:2.0.4"
     date-fns: "npm:4.1.0"
     dequal: "npm:2.0.3"
     md5: "npm:2.3.0"
@@ -4566,11 +4564,11 @@ __metadata:
     use-context-selector: "npm:2.0.0"
     uuid: "npm:13.0.2"
   peerDependencies:
-    next: ">=15.2.9 <15.3.0 || >=15.3.9 <15.4.0 || >=15.4.11 <15.5.0 || >=16.3.3 <17.0.0"
-    payload: 3.90.2
-    react: ^19.0.1 || ^19.1.2 || ^19.2.1
-    react-dom: ^19.0.1 || ^19.1.2 || ^19.2.1
-  checksum: 10c0/7b6b60526e4ad15ed25ba9d22ddafa749cf9324448adc6349972dfefd16873856e26cc395519c9d4ddd0f8a94b5960b4ca3ad9ee39185e5b9280eff24247738d
+    next: ">=15.2.9 <15.3.0 || >=15.3.9 <15.4.0 || >=15.4.11 <15.5.0 || >=16.4.5 <17.0.0"
+    payload: 3.97.0
+    react: ~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1
+    react-dom: ~19.0.9 || ~19.1.10 || ~19.2.9 || ^19.3.1
+  checksum: 10c0/2226d9444ce33844b759126466396f3be616000a75585f2aaec7b5c66ceb406f5567104bda8f5f975181cf88ad14156a26c43292ee073d7a2047fa1f95d972a7
   languageName: node
   linkType: hard
 
@@ -6570,13 +6568,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bson-objectid@npm:2.0.4":
-  version: 2.0.4
-  resolution: "bson-objectid@npm:2.0.4"
-  checksum: 10c0/9dbe55a8cd5ed5ddae0c971429a34caadcf38bc5b98070302e740be2e3c04ab2280925c8f4cba28c88e13f51018dff7d674c610370847286e27e6d76c8990a3f
-  languageName: node
-  linkType: hard
-
 "bson@npm:^6.10.4":
   version: 6.10.4
   resolution: "bson@npm:6.10.4"
@@ -7264,13 +7255,6 @@ __metadata:
   version: 0.1.4
   resolution: "deep-is@npm:0.1.4"
   checksum: 10c0/7f0ee496e0dff14a573dc6127f14c95061b448b87b995fc96c017ce0a1e66af1675e73f1d6064407975bc4ea6ab679497a29fff7b5b9c4e99cb10797c1ad0b4c
-  languageName: node
-  linkType: hard
-
-"deepmerge@npm:4.3.1":
-  version: 4.3.1
-  resolution: "deepmerge@npm:4.3.1"
-  checksum: 10c0/e53481aaf1aa2c4082b5342be6b6d8ad9dfe387bc92ce197a66dea08bd4265904a087e75e464f14d1347cf2ac8afe1e4c16b266e0561cc5df29382d3c5f80044
   languageName: node
   linkType: hard
 
@@ -11645,11 +11629,11 @@ __metadata:
     "@mui/material": "npm:^7.3.7"
     "@next/font": "npm:13.1.6"
     "@paulmillr/qr": "npm:^0.3.0"
-    "@payloadcms/db-postgres": "npm:3.90.2"
-    "@payloadcms/next": "npm:^3.90.2"
-    "@payloadcms/payload-cloud": "npm:^3.90.2"
-    "@payloadcms/richtext-lexical": "npm:^3.90.2"
-    "@payloadcms/storage-s3": "npm:^3.90.2"
+    "@payloadcms/db-postgres": "npm:3.97.0"
+    "@payloadcms/next": "npm:3.97.0"
+    "@payloadcms/payload-cloud": "npm:3.97.0"
+    "@payloadcms/richtext-lexical": "npm:3.97.0"
+    "@payloadcms/storage-s3": "npm:3.97.0"
     "@prisma/client": "npm:^4.11.0"
     "@socialgouv/matomo-next": "npm:^1.6.1"
     "@tanstack/react-query": "npm:4"
@@ -11690,12 +11674,12 @@ __metadata:
     next: "npm:15.5.29"
     otpauth: "npm:^9.3.6"
     pako: "npm:^2.1.0"
-    payload: "npm:^3.90.2"
+    payload: "npm:3.97.0"
     powerhooks: "npm:^2.0.1"
     prettier: "npm:^2.8.4"
     prisma: "npm:^4.11.0"
-    react: "npm:^19.0.0"
-    react-dom: "npm:^19.0.0"
+    react: "npm:^19.3.1"
+    react-dom: "npm:^19.3.1"
     react-markdown: "npm:^10.1.0"
     react-transition-group: "npm:^4.4.5"
     recharts: "npm:^2.15.1"
@@ -11905,21 +11889,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"payload@npm:^3.90.2":
-  version: 3.90.2
-  resolution: "payload@npm:3.90.2"
+"payload@npm:3.97.0":
+  version: 3.97.0
+  resolution: "payload@npm:3.97.0"
   dependencies:
     "@next/env": "npm:^15.1.5"
-    "@payloadcms/translations": "npm:3.90.2"
+    "@payloadcms/translations": "npm:3.97.0"
     "@types/busboy": "npm:1.5.4"
     ajv: "npm:8.18.0"
-    bson-objectid: "npm:2.0.4"
     busboy: "npm:^1.6.0"
     ci-info: "npm:^4.1.0"
     console-table-printer: "npm:2.12.1"
     croner: "npm:10.0.1"
     dataloader: "npm:2.2.3"
-    deepmerge: "npm:4.3.1"
     file-type: "npm:21.3.4"
     get-tsconfig: "npm:4.8.1"
     http-status: "npm:2.1.0"
@@ -11937,15 +11919,15 @@ __metadata:
     sanitize-filename: "npm:1.6.3"
     sax: "npm:1.6.1"
     ts-essentials: "npm:10.0.3"
-    tsx: "npm:4.22.4"
-    undici: "npm:7.29.0"
+    tsx: "npm:4.23.15"
+    undici: "npm:7.30.1"
     uuid: "npm:13.0.2"
     ws: "npm:^8.16.0"
   peerDependencies:
     graphql: ^16.8.1
   bin:
     payload: bin.js
-  checksum: 10c0/d8dfc91106078242e85a7cbe105c42fef437388626abdb2cb4498030bb68e454e89d3da48e0947651d4813a6cf0310a270ee16e7792d3a304ce1e46acac45c80
+  checksum: 10c0/1aa625d5db6545a7fcf03e8575e631993475b8f01d28bcc5dbd7167e810b93545eb2c375ab6f3eccf215d0e6849ab9debf47210c186f974cd31e57e47d0302fd
   languageName: node
   linkType: hard
 
@@ -12398,14 +12380,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-dom@npm:^19.0.0":
-  version: 19.2.4
-  resolution: "react-dom@npm:19.2.4"
+"react-dom@npm:^19.3.1":
+  version: 19.3.1
+  resolution: "react-dom@npm:19.3.1"
   dependencies:
-    scheduler: "npm:^0.27.0"
+    scheduler: "npm:^0.28.0"
   peerDependencies:
-    react: ^19.2.4
-  checksum: 10c0/f0c63f1794dedb154136d4d0f59af00b41907f4859571c155940296808f4b94bf9c0c20633db75b5b2112ec13d8d7dd4f9bf57362ed48782f317b11d05a44f35
+    react: ^19.3.1
+  checksum: 10c0/382700916313b2ebc46acee80642f300bb8601eac6a9e7fefade5b8b30e66b05bf3aaa56a3c964589fcd578d27b486e847470c2697d879264e766661ff49fac7
   languageName: node
   linkType: hard
 
@@ -12514,10 +12496,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react@npm:^19.0.0":
-  version: 19.2.4
-  resolution: "react@npm:19.2.4"
-  checksum: 10c0/cd2c9ff67a720799cc3b38a516009986f7fc4cb8d3e15716c6211cf098d1357ee3e348ab05ad0600042bbb0fd888530ba92e329198c92eafa0994f5213396596
+"react@npm:^19.3.1":
+  version: 19.3.1
+  resolution: "react@npm:19.3.1"
+  checksum: 10c0/f0ed036d1223562c09c8347858ca712733ea6e27a30db709ee9c3f3f176d3e9e767afce735d59956addf3d030102e256bba82dea635fc1bdb0e01107e98fef10
   languageName: node
   linkType: hard
 
@@ -13010,10 +12992,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"scheduler@npm:^0.27.0":
-  version: 0.27.0
-  resolution: "scheduler@npm:0.27.0"
-  checksum: 10c0/4f03048cb05a3c8fddc45813052251eca00688f413a3cee236d984a161da28db28ba71bd11e7a3dd02f7af84ab28d39fb311431d3b3772fed557945beb00c452
+"scheduler@npm:^0.28.0":
+  version: 0.28.0
+  resolution: "scheduler@npm:0.28.0"
+  checksum: 10c0/783c8e5ce89d41273a02ed6dc0e3d24bd60e05c9e8f7e3adfc6c82e7c69935500d90e343f1ee26d592fc7504e8a2532573c6368def3e93bfe812391fa53efaf4
   languageName: node
   linkType: hard
 
@@ -14027,9 +14009,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tsx@npm:4.22.4":
-  version: 4.22.4
-  resolution: "tsx@npm:4.22.4"
+"tsx@npm:4.23.15":
+  version: 4.23.15
+  resolution: "tsx@npm:4.23.15"
   dependencies:
     esbuild: "npm:~0.28.0"
     fsevents: "npm:~2.3.3"
@@ -14038,7 +14020,7 @@ __metadata:
       optional: true
   bin:
     tsx: dist/cli.mjs
-  checksum: 10c0/3df31eb4929ff501b40b122163705b201ea57a492581e14312ae95d21eb015b33ded46a3fd564f9c89a0e8083186987fc4f10dd38182c4ad6241605974f6c927
+  checksum: 10c0/3c5fc53e578da87d3a63565286b1ecbb0e01b9bb646daec1957294ef890d14f22cc67bb4b09b5daffab0e7ce0217b1e7645393feb0f524b1ddf26ae9595d7e75
   languageName: node
   linkType: hard
 
@@ -14210,17 +14192,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"undici@npm:7.30.1":
+  version: 7.30.1
+  resolution: "undici@npm:7.30.1"
+  checksum: 10c0/c838089b010e8e28a9a5358d4bf4621e0c8d7bb70058b23e819667349c4c0b6791a7c8bc9bbe94ff0923db132faae0d9d9592b9743eda4f2b49466fa57482213
+  languageName: node
+  linkType: hard
+
 "undici@npm:^6.25.0":
   version: 6.28.1
   resolution: "undici@npm:6.28.1"
   checksum: 10c0/9c7c277da83972f4f506d564b1d627e3e78aadf866915eab768d96fc70daeae8ff7d87d0cdb32403ae1afdf3aef0f11715e0847d66910fda62822c33c5a7e674
-  languageName: node
-  linkType: hard
-
-"undici@npm:^7.30.0":
-  version: 7.30.0
-  resolution: "undici@npm:7.30.0"
-  checksum: 10c0/011a321a9198532b0f0504740faa43b9ab8fcc0e4f60104e5c9cb808a61faeb03e4be4aec4f0c65f47913d7c7d9d91591793a6cb9ab843f98ca2c3d711c4a34c
   languageName: node
   linkType: hard
 
