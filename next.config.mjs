@@ -39,6 +39,17 @@ const nextConfig = {
 					{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
 					{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }
 				]
+			},
+			// L'entrée globale remplace la CSP que Payload pose sur les médias
+			{
+				source: '/api/payload-media/file/:path*',
+				headers: [
+					{
+						key: 'Content-Security-Policy',
+						value:
+							"frame-ancestors 'self'; script-src 'none'; frame-src 'none'; object-src 'none'"
+					}
+				]
 			}
 		];
 	},
